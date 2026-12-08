@@ -37,7 +37,7 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
     put('2026-01-01·aaaaaaaa');
     await page.goto(url);
     const Q = await page.evaluate(() => window.__quiz.Q);
-    ok(Q.length === 40, `вопросов 40 (${Q.length})`);
+    ok(Q.length === 100, `вопросов 100 (${Q.length})`);
     ok(Q.every((q) => q.length === 4 && q[0] && q[1] && q[3] && q[2].length === 4 && new Set(q[2]).size === 4 && q[2].every(Boolean)), 'у каждого вопроса раздел, текст, 4 разных варианта и пояснение');
     ok(new Set(Q.map((q) => q[1])).size === Q.length, 'вопросы не повторяются');
 
@@ -46,7 +46,7 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
     const errs = [];
     page.on('pageerror', (e) => errs.push(String(e)));
     // на первые 3 вопроса отвечаем неверно, остальные — верно
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 100; i++) {
       const good = i >= 3;
       await page.click(good ? '.opt[data-o="0"]' : '.opt[data-o="1"]');
       if (i === 0) {
@@ -64,7 +64,7 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
       }
       await page.click('[data-a="next"]');
     }
-    ok(await page.textContent('.score') === '37 из 40', 'итог 37 из 40');
+    ok(await page.textContent('.score') === '97 из 100', 'итог 97 из 100');
     ok(await page.locator('.err').count() === 3, 'в итоге 3 ошибки');
     await page.screenshot({ path: path.join(WORK, 'end.png'), fullPage: true });
     await page.click('[data-a="err"]');
