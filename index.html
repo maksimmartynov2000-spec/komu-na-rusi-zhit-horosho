@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-09·569e648f">
+<meta name="app-build" content="2026-12-17·a4294b8e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
@@ -244,9 +244,367 @@
     .card { padding: 32px; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* ---------- заставка: страница книги ---------- */
+  :root {
+    --sp-bg: #e9dfc8;
+    --sp-page: #f8f2e3;
+    --sp-edge: #d6c8a8;
+    --sp-ink: #33241a;
+    --sp-soft: #5b4634;
+    --sp-red: #9a3220;
+    --sp-wash: #efd9a8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --sp-bg: #15100b;
+      --sp-page: #241b13;
+      --sp-edge: #3a2d20;
+      --sp-ink: #eee0c4;
+      --sp-soft: #cdb995;
+      --sp-red: #e8906c;
+      --sp-wash: #4a3620;
+    }
+  }
+  :root[data-theme="dark"] {
+    --sp-bg: #15100b;
+    --sp-page: #241b13;
+    --sp-edge: #3a2d20;
+    --sp-ink: #eee0c4;
+    --sp-soft: #cdb995;
+    --sp-red: #e8906c;
+    --sp-wash: #4a3620;
+  }
+  #splash {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: var(--sp-bg);
+    color: var(--sp-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(76px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    font-family: "Iowan Old Style", "Palatino", "Georgia", "Times New Roman", serif;
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+    overflow: hidden;
+    transition: opacity .4s ease;
+  }
+  #splash.out { opacity: 0; pointer-events: none; }
+  #splash.ready { cursor: pointer; }
+  .sp-page {
+    width: 100%;
+    max-width: 560px;
+    max-height: 100%;
+    background: var(--sp-page);
+    border: 1px solid var(--sp-edge);
+    border-radius: 6px 14px 14px 6px;
+    box-shadow: 0 1px 0 var(--sp-edge), 0 12px 40px rgba(60, 40, 20, .16);
+    padding: 26px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .sp-title {
+    margin: 0;
+    font-size: clamp(20px, 6.2vw, 34px);
+    line-height: 1.15;
+    font-weight: 600;
+    color: var(--sp-red);
+    white-space: nowrap;
+    letter-spacing: .005em;
+    max-width: 100%;
+  }
+  .sp-title.wrap { white-space: normal; }
+  .sp-sub { margin: 6px 0 0; font-size: 16px; line-height: 1.3; color: var(--sp-soft); font-style: italic; }
+  .sp-body { width: 100%; display: flex; flex-direction: column; align-items: center; margin-top: 14px; }
+  .sp-pic { order: -1; width: 100%; display: flex; justify-content: center; }
+  .sp-text { width: 100%; }
+  .sp-art { width: 100%; max-width: 360px; max-height: 44vh; height: auto; display: block; }
+  .sp-art .ln { fill: none; stroke: var(--sp-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: spDraw var(--t, .9s) ease-in-out var(--d, 0s) both; }
+  .sp-art .ln.thin { stroke-width: 1.4; }
+  .sp-art .ln.red { stroke: var(--sp-red); }
+  .sp-art .fl { fill: var(--sp-wash); stroke: none; animation: spFade .8s ease var(--d, 0s) both; }
+  .sp-art .dot { fill: var(--sp-ink); stroke: none; animation: spFade .4s ease var(--d, 0s) both; }
+  .sp-verse { margin: 10px 0 0; font-size: 22px; line-height: 1.42; font-style: italic; }
+  .sp-verse span.l { display: block; }
+  .sp-verse .w { display: inline-block; animation: spWord .7s ease var(--d, 0s) both; }
+  .sp-src { margin: 10px 0 0; font-size: 15px; color: var(--sp-soft); animation: spFade .8s ease var(--d, 0s) both; }
+  .sp-hint {
+    position: absolute;
+    left: 0; right: 0;
+    bottom: calc(26px + env(safe-area-inset-bottom));
+    text-align: center;
+    font-size: 17px;
+    color: var(--sp-soft);
+    opacity: 0;
+    transition: opacity 1s ease;
+    pointer-events: none;
+  }
+  #splash.ready .sp-hint { opacity: 1; }
+  @keyframes spDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes spFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes spWord { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+  /* рядом (текст | рисунок) — когда экран широкий; iPad стоя — одна колонка, но крупно */
+  @media (min-width: 700px) {
+    .sp-page { max-width: 640px; padding: 40px 44px; border-radius: 8px; }
+    .sp-sub { font-size: 18px; }
+    .sp-art { max-width: 480px; max-height: 40vh; }
+    .sp-verse { font-size: 30px; margin-top: 18px; }
+    .sp-src { font-size: 17px; margin-top: 14px; }
+  }
+  @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+    .sp-page { max-width: 980px; padding: 40px 44px 40px; border-radius: 8px; }
+    .sp-sub { font-size: 18px; }
+    .sp-body { flex-direction: row; align-items: center; margin-top: 28px; gap: 0; }
+    .sp-text { flex: 1.25 1 0; padding-right: 30px; text-align: left; }
+    .sp-pic { flex: 1 1 0; padding-left: 30px; border-left: 1px solid var(--sp-edge); order: 0; }
+    .sp-art { max-width: 440px; max-height: 52vh; }
+    .sp-pic { padding-top: 0; }
+    .sp-verse { font-size: clamp(24px, 2.6vw, 30px); margin-top: 0; }
+    .sp-src { font-size: 17px; margin-top: 16px; }
+  }
+  @media (max-height: 640px) and (max-width: 699px) {
+    .sp-art { max-width: 250px; }
+    .sp-verse { font-size: 19px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #splash *, #splash { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
+<div id="splash" hidden aria-label="Заставка">
+  <div class="sp-page">
+    <h1 class="sp-title">Кому на Руси жить хорошо</h1>
+    <p class="sp-sub">Н. А. Некрасов · тест по поэме</p>
+    <div class="sp-body">
+      <div class="sp-text"><p class="sp-verse"></p><p class="sp-src"></p></div>
+      <div class="sp-pic"><svg class="sp-art" viewBox="0 0 240 200" aria-hidden="true"></svg></div>
+    </div>
+  </div>
+  <div class="sp-hint">Коснитесь, чтобы начать</div>
+</div>
+<script>
+// ---------- заставка ----------
+// Показывается при каждом запуске приложения (не после самообновления — флаг в sessionStorage).
+// Сцена случайная, но не та же, что в прошлый раз; для проверок — ?scene=1…6.
+// Касание работает с 5-й секунды (и не раньше загрузки страницы), через 10 секунд заставка закрывается сама.
+(() => {
+  'use strict';
+  const el = document.getElementById('splash');
+  const KEY = 'app-' + location.pathname.replace(/[^a-z0-9]+/gi, '-');
+  const qs = new URLSearchParams(location.search);
+  const forced = +qs.get('scene');
+  let seen = false;
+  try { seen = sessionStorage.getItem(KEY + ':splash') === '1'; } catch (e) { /* нет хранилища */ }
+  if (seen && !(forced >= 1 && forced <= 6)) { el.remove(); window.__splash = { shown: false }; return; }
+  try { sessionStorage.setItem(KEY + ':splash', '1'); } catch (e) { /* нет хранилища */ }
+
+  // ---- рисунки: viewBox 240×200, каждая линия рисуется «пером» по очереди ----
+  const L = (d, c) => `<path class="ln${c ? ' ' + c : ''}" pathLength="1" d="${d}"/>`;
+  const F = (d) => `<path class="fl" d="${d}"/>`;
+  const D = (x, y, r) => `<circle class="dot" cx="${x}" cy="${y}" r="${r || 1.8}"/>`;
+
+  const road = () => [
+    L('M10 112 C60 108 90 111 120 109 S200 107 230 111'),
+    L('M14 110 C38 96 62 97 86 109', 'thin'),
+    L('M150 108 C172 93 198 92 224 106', 'thin'),
+    L('M96 196 C108 160 116 132 119 110'),
+    L('M182 196 C152 160 132 132 124 110'),
+    L('M140 190 C134 168 129 146 122 124', 'thin'),
+    L('M56 182 L56 112 M66 182 L66 112 M53 112 L69 112'),
+    L('M56 128 L66 136 M56 148 L66 156 M56 168 L66 176', 'red'),
+    F('M68 118 L90 118 L96 124 L90 130 L68 130 Z'),
+    L('M68 118 L90 118 L96 124 L90 130 L68 130 Z'),
+    L('M206 182 L206 150 M206 150 C192 148 192 130 206 124 C220 130 220 148 206 150'),
+    L('M150 58 q6 -6 12 0 q6 -6 12 0 M180 44 q5 -5 10 0 q5 -5 10 0', 'thin'),
+    L('M20 188 l4 -10 l4 10 M224 186 l4 -10 l4 10', 'thin')
+  ];
+
+  const men = () => {
+    const out = [L('M10 174 C80 169 160 169 230 174')];
+    const xs = [28, 59, 90, 120, 150, 181, 212];
+    const hs = [64, 70, 60, 74, 62, 68, 58];
+    xs.forEach((x, i) => {
+      const b = 171, t = b - hs[i], hy = t + 9;
+      let s = `M${x - 12} ${b} L${x - 8} ${t + 22} Q${x} ${t + 16} ${x + 8} ${t + 22} L${x + 12} ${b}`;
+      s += ` M${x + 8} ${hy} a8 8 0 1 1 -16 0 a8 8 0 1 1 16 0`;
+      s += i % 2 ? ` M${x - 9} ${t + 3} Q${x} ${t - 8} ${x + 9} ${t + 3} Z` : ` M${x - 10} ${t + 3} L${x + 10} ${t + 3} M${x - 7} ${t + 3} L${x - 5} ${t - 4} L${x + 5} ${t - 4} L${x + 7} ${t + 3}`;
+      s += ` M${x - 6} ${hy + 6} Q${x} ${hy + 16} ${x + 6} ${hy + 6}`;
+      s += ` M${x - 3} ${t + 32} L${x + 3} ${t + 32}`;
+      out.push(L(s));
+    });
+    return out;
+  };
+
+  const cloth = () => {
+    let fr = '';
+    for (let x = 30; x <= 210; x += 12) fr += ` M${x} 170 L${x - 1} 179`;
+    let zz = 'M34 160';
+    for (let x = 34; x < 206; x += 12) zz += ` l6 -6 l6 6`;
+    return [
+      F('M24 170 L216 170 L196 112 L44 112 Z'),
+      L('M24 170 L216 170 L196 112 L44 112 Z'),
+      L(zz, 'red'),
+      L(fr.trim(), 'thin'),
+      L('M76 142 C78 112 140 112 142 142 Z'),
+      L('M92 126 l6 8 M106 122 l6 8 M120 126 l6 8', 'thin'),
+      L('M96 104 c-4 -6 4 -10 0 -16 M118 104 c-4 -6 4 -10 0 -16', 'thin'),
+      L('M150 150 C150 164 186 164 188 150 Z M188 150 C198 142 204 136 210 126'),
+      L('M52 156 C52 146 66 146 66 156 Z M56 146 L62 146 L59 141 Z', 'thin')
+    ];
+  };
+
+  const bird = () => [
+    L('M14 86 C70 92 120 90 176 74 M60 90 C66 80 78 80 82 88 M156 79 C160 69 172 67 176 75', 'thin'),
+    F('M88 84 C86 68 104 60 114 66 C118 58 130 58 133 66 C135 73 128 77 122 77 C120 84 106 88 92 86 Z'),
+    L('M88 84 C86 68 104 60 114 66 C118 58 130 58 133 66 C135 73 128 77 122 77 C120 84 106 88 92 86 Z'),
+    L('M89 80 L70 82 L82 74'),
+    L('M133 66 L141 68 L133 70', 'red'),
+    D(124, 65, 1.8),
+    L('M98 74 C106 70 114 72 117 79', 'thin'),
+    L('M104 87 L102 92 M112 86 L112 91', 'thin'),
+    F('M70 184 L170 184 L170 146 L70 146 Z'),
+    L('M70 184 L170 184 L170 146 L70 146 Z'),
+    L('M70 146 L84 118 L184 118 L170 146 M84 118 L84 112 L184 112 L184 118'),
+    L('M114 156 h12 v10 h-12 Z M120 160 v3', 'red'),
+    L('M78 176 c8 -10 16 0 24 -6 M138 170 c8 6 16 -4 24 6', 'thin'),
+    L('M96 108 l-4 -10 M126 104 v-12 M156 108 l4 -10', 'thin red')
+  ];
+
+  const keys = () => {
+    const key = (x, y, a) => `<g transform="rotate(${a} 96 60)">` + L(`M${x + 8} ${y} a8 8 0 1 1 -16 0 a8 8 0 1 1 16 0 M${x} ${y + 8} L${x} ${y + 64} M${x} ${y + 58} l9 0 l0 6 M${x} ${y + 48} l7 0`) + '</g>';
+    let wheat = '';
+    const ear = (x0, y0, lean) => {
+      let s = `M${x0} 190 C${x0 - lean / 2} 150 ${x0 - lean} 120 ${x0 - lean} ${y0}`;
+      for (let k = 0; k < 5; k++) {
+        const y = y0 + 6 + k * 11, x = x0 - lean + k * (lean / 12);
+        s += ` M${x} ${y} c-8 -3 -9 -11 -4 -14 c3 4 5 9 4 14 M${x} ${y} c8 -3 9 -11 4 -14 c-3 4 -5 9 -4 14`;
+      }
+      return s;
+    };
+    wheat = L(ear(186, 70, 8)) + L(ear(206, 84, -6));
+    return [
+      L('M118 60 a22 22 0 1 1 -44 0 a22 22 0 1 1 44 0'),
+      key(96, 90, 24), key(96, 92, 0), key(96, 90, -24),
+      L('M96 38 L96 22 M86 22 L106 22', 'thin red'),
+      wheat,
+    ];
+  };
+
+  const rus = () => {
+    let rays = '';
+    for (let k = 0; k < 7; k++) {
+      const a = Math.PI * (k + 0.5) / 7, c = Math.cos(a), s = Math.sin(a);
+      rays += ` M${(172 - 30 * c).toFixed(1)} ${(121 - 30 * s).toFixed(1)} L${(172 - 40 * c).toFixed(1)} ${(121 - 40 * s).toFixed(1)}`;
+    }
+    return [
+      L('M10 122 C80 118 160 118 230 122'),
+      F('M150 121 A22 22 0 0 1 194 121 Z'),
+      L('M150 121 A22 22 0 0 1 194 121', 'red'),
+      L(rays.trim(), 'thin red'),
+      L('M114 122 C100 140 150 150 120 170 C100 184 110 192 102 198'),
+      L('M124 122 C114 140 170 148 142 170 C126 184 138 192 142 198'),
+      L('M40 122 L40 98 L58 98 L58 122 M44 122 L44 112 Q49 106 54 112 L54 122'),
+      L('M40 98 C38 86 49 82 49 78 C49 82 60 86 58 98 M49 78 L49 70 M45 73 L53 73'),
+      L('M14 146 C40 142 70 142 94 146 M14 164 C40 160 66 160 90 165 M14 182 C36 178 60 178 84 184', 'thin'),
+      L('M222 168 L222 134 M222 134 C210 132 210 116 222 110 C234 116 234 132 222 134 M222 154 l5 -2 M222 144 l-4 -2', 'thin'),
+      L('M70 64 q5 -5 10 0 q5 -5 10 0 M96 50 q4 -4 8 0 q4 -4 8 0', 'thin')
+    ];
+  };
+
+  // Строфы — дословно по тексту поэмы (ilibrary.ru, по ПСС в 15 т., «Наука», 1982, т. 5).
+  const SCENES = [
+    { art: road, src: 'Пролог', v: ['В каком году — рассчитывай,', 'В какой земле — угадывай,', 'На столбовой дороженьке', 'Сошлись семь мужиков:'] },
+    { art: men, src: 'Пролог', v: ['Кому живется весело,', 'Вольготно на Руси?'] },
+    { art: cloth, src: 'Пролог', v: ['Эй, скатерть самобранная!', 'Попотчуй мужиков!'] },
+    { art: bird, src: 'Пролог. Слова пеночки', v: ['Пусти на волю птенчика!', 'За птенчика за малого', 'Я выкуп дам большой.'] },
+    { art: keys, src: 'Крестьянка. Бабья притча', v: ['Ключи от счастья женского,', 'От нашей вольной волюшки', 'Заброшены, потеряны', 'У бога самого!'] },
+    { art: rus, src: 'Пир на весь мир. Эпилог. «Русь»', v: ['Ты и убогая,', 'Ты и обильная,', 'Ты и могучая,', 'Ты и бессильная,', 'Матушка-Русь!'] }
+  ];
+
+  let n = forced >= 1 && forced <= 6 ? forced : 0;
+  if (!n) {
+    let last = 0;
+    try { last = +localStorage.getItem(KEY + ':splash-last') || 0; } catch (e) { /* нет хранилища */ }
+    n = 1 + Math.floor(Math.random() * 5);
+    if (n >= last) n++;
+    if (n > 6) n = 1;
+  }
+  try { localStorage.setItem(KEY + ':splash-last', String(n)); } catch (e) { /* нет хранилища */ }
+  const sc = SCENES[n - 1];
+
+  // стихи — по словам
+  const words = sc.v.join(' ').split(' ').length;
+  const step = Math.min(0.32, 3.2 / Math.max(words, 1));
+  let wi = 0;
+  el.querySelector('.sp-verse').innerHTML = sc.v.map((line) => '<span class="l">' +
+    line.split(' ').map((w) => `<span class="w" style="--d:${(0.5 + step * wi++).toFixed(2)}s">${w}</span>`).join(' ') + '</span>').join('');
+  const src = el.querySelector('.sp-src');
+  src.textContent = '— ' + sc.src;
+  src.style.setProperty('--d', (0.9 + step * wi).toFixed(2) + 's');
+
+  // рисунок — по линиям
+  const svg = el.querySelector('.sp-art');
+  svg.innerHTML = sc.art().join('');
+  const parts = svg.querySelectorAll('.ln, .fl, .dot');
+  const per = 3.6 / parts.length;
+  parts.forEach((p, i) => {
+    p.style.setProperty('--d', (0.3 + per * i).toFixed(2) + 's');
+    if (p.classList.contains('ln')) p.style.setProperty('--t', Math.max(0.5, Math.min(1.1, per * 2.2)).toFixed(2) + 's');
+  });
+  el.dataset.scene = n;
+  el.hidden = false;
+  // кадр — по рисунку, без пустого неба: рисунок крупнее
+  try {
+    const bb = svg.getBBox(), pad = 8;
+    if (bb.width > 0) svg.setAttribute('viewBox', [bb.x - pad, bb.y - pad, bb.width + pad * 2, bb.height + pad * 2].map((v) => v.toFixed(1)).join(' '));
+  } catch (e) { /* оставить кадр по умолчанию */ }
+
+  // название — в одну строку, если помещается
+  const ttl = el.querySelector('.sp-title');
+  const fit = () => {
+    ttl.classList.remove('wrap'); ttl.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(ttl).fontSize);
+    while (ttl.scrollWidth > ttl.clientWidth + 1 && fs > 20) { fs -= 1; ttl.style.fontSize = fs + 'px'; }
+    if (ttl.scrollWidth > ttl.clientWidth + 1) ttl.classList.add('wrap');
+  };
+  fit();
+  addEventListener('resize', fit);
+
+  // касание — только после загрузки и не раньше 5 с; без касания — закрыть через 10 с
+  const t0 = performance.now();
+  let loaded = document.readyState === 'complete', ready = false, closed = false;
+  const api = window.__splash = { shown: true, scene: n, get ready() { return ready; }, get closed() { return closed; }, close };
+  function arm() {
+    if (ready || closed || !loaded) return;
+    const left = 5000 - (performance.now() - t0);
+    if (left > 0) { setTimeout(arm, left); return; }
+    ready = true;
+    el.classList.add('ready');
+    el.setAttribute('role', 'button');
+    el.tabIndex = 0;
+  }
+  function close() {
+    if (closed) return;
+    closed = true;
+    removeEventListener('resize', fit);
+    el.classList.add('out');
+    const rm = () => el.remove();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) rm(); else setTimeout(rm, 420);
+  }
+  addEventListener('load', () => { loaded = true; arm(); });
+  arm();
+  setTimeout(close, 10000);
+  el.addEventListener('click', () => { if (ready) close(); });
+  el.addEventListener('keydown', (e) => { if (ready && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); close(); } });
+  void api;
+})();
+</script>
 <main>
   <header>
     <h1 id="ttl">Кому на Руси жить хорошо</h1>
