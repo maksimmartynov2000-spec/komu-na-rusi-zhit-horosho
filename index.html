@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-17·b47e4e57">
+<meta name="app-build" content="2026-12-17·cd5ecf70">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
@@ -367,9 +367,13 @@
     .sp-verse { font-size: clamp(24px, 2.6vw, 30px); margin-top: 0; }
     .sp-src { font-size: 17px; margin-top: 16px; }
   }
+  /* низкие экраны (iPhone SE 320×568): рисунок и строфа поменьше, чтобы подпись оставалась в карточке */
   @media (max-height: 640px) and (max-width: 699px) {
-    .sp-art { max-width: 250px; }
-    .sp-verse { font-size: 19px; }
+    .sp-page { padding: 18px 16px 16px; }
+    .sp-body { margin-top: 10px; }
+    .sp-art { max-width: 250px; max-height: 30vh; }
+    .sp-verse { font-size: 19px; line-height: 1.35; margin-top: 8px; }
+    .sp-src { margin-top: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
     #splash *, #splash { animation: none !important; transition: none !important; }
