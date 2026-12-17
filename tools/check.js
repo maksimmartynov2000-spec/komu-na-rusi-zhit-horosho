@@ -161,7 +161,7 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
     ok(still, '«уменьшение движения» — сразу последний кадр');
     await ctx3.close();
 
-    for (const [name, w, h] of [['iphone15', 393, 852], ['ipadmini', 744, 1133], ['ipadmini-land', 1133, 744]]) {
+    for (const [name, w, h] of [['iphonese', 320, 568], ['iphone8', 375, 667], ['iphone15', 393, 852], ['ipadmini', 744, 1133], ['ipadmini-land', 1133, 744]]) {
       for (const scheme of ['light', 'dark']) {
         const c = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: 'reduce', deviceScaleFactor: 1 });
         const pg = await c.newPage();
@@ -174,13 +174,15 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
             const t = document.querySelector('.sp-title'), sub = document.querySelector('.sp-sub');
             const lh = parseFloat(getComputedStyle(t).lineHeight);
             return { bottom: sp.bottom, top: pageR.top, pb: pageR.bottom, oneLine: t.getBoundingClientRect().height < lh * 1.5,
-              sub: parseFloat(getComputedStyle(sub).fontSize), sw: document.documentElement.scrollWidth, verse: document.querySelectorAll('.sp-verse .w').length };
+              sub: parseFloat(getComputedStyle(sub).fontSize), srcIn: document.querySelector('.sp-src').getBoundingClientRect().bottom <= pageR.bottom - 4 && pageR.top >= 0 && pageR.bottom <= document.querySelector('.sp-hint').getBoundingClientRect().top,
+              sw: document.documentElement.scrollWidth, verse: document.querySelectorAll('.sp-verse .w').length };
           });
           const tag = `${name} ${scheme} сцена ${n}`;
           ok(m.bottom >= h && m.sw <= w, `${tag}: фон до низа, нет прокрутки вбок`);
           ok(m.oneLine && m.sub >= 13, `${tag}: название в одну строку, подпись ${m.sub}px`);
           ok(Math.abs(m.top - (h - 76 - m.pb)) < 70, `${tag}: страница по центру по вертикали (сверху ${Math.round(m.top)}, снизу ${Math.round(h - m.pb)})`);
           ok(m.verse > 0, `${tag}: строфа на месте`);
+          ok(m.srcIn, `${tag}: подпись внутри карточки, карточка не заходит на надпись «Коснитесь»`);
           await pg.screenshot({ path: path.join(WORK, `splash-${name}-${scheme}-${n}.png`) });
         }
         await c.close();
